@@ -6,7 +6,7 @@
 
 Stop repetitive DSH model output, prune the repetition from the committed message, and resume automatically. It catches recurring short phrases, reasoning and repeated passages of text.
 
-Requires **DSH >=0.2.1-rc.2 <0.3.0** and **Node.js 24.9+**. Coverage includes 0.2.1-rc.3; installation does not require an alpha DSH release.
+Requires **DSH >=0.2.1-rc.2 <0.3.0** and **Node.js 24.9+**. Coverage includes 0.2.1-rc.3; installation does not require an alpha DSH release. Since 0.2.4 the npm peer ranges also admit DSH 0.2.3 prereleases (`@deepseek-ai/dsh-llm` 0.2.3-alpha, Cordis 4.2 alpha).
 
 ## Quick start
 
