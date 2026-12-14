@@ -15,6 +15,14 @@ jobs:
             cordis: 4.0.5
           - llm: 0.2.2-alpha.2
             cordis: 4.0.6-alpha.1
+          # From 0.2.3 on, dsh-llm takes @deepseek-ai/dsh-error as a peer, which
+          # --legacy-peer-deps does not install; a DSH host always ships it.
+          - llm: 0.3.0-alpha.1
+            cordis: 4.2.0-alpha.4
+            error: 0.3.0-alpha.1
+          - llm: 0.3.0-rc.1
+            cordis: 4.2.0
+            error: 0.3.0-rc.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +30,6 @@ jobs:
           node-version: ${{ matrix.node }}
           check-latest: true
       - run: npm ci --ignore-scripts --legacy-peer-deps
-      - run: npm install --no-save --package-lock=false --ignore-scripts --legacy-peer-deps @deepseek-ai/dsh-llm@${{ matrix.deps.llm }} @deepseek-ai/cordis@${{ matrix.deps.cordis }}
+      - run: npm install --no-save --package-lock=false --ignore-scripts --legacy-peer-deps @deepseek-ai/dsh-llm@${{ matrix.deps.llm }} @deepseek-ai/cordis@${{ matrix.deps.cordis }} ${{ matrix.deps.error && format('@deepseek-ai/dsh-error@{0}', matrix.deps.error) || '' }}
       - run: npm test
       - run: npm pack --dry-run
