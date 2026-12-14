@@ -44,9 +44,18 @@ The profile's `cordis.patch.yml` stores settings under row ID `loop-rescue`:
 | `maxConsecutiveRescues` | `3` | Consecutive rescue cap; normal calls reset it |
 | `stallCalls` | `3` | Nudge after reasoning-only calls; 0 disables |
 | `stallMinReasoningChars` | `1024` | Minimum reasoning length counted as a stall |
-| `retryTemperature` / `retryReasoningEffort` | Unset | Optional sampling overrides after rescue |
+| `retryTemperature` | Unset | Temperature for the requests after a rescue |
+| `retryReasoningEffort` | Unset | Reasoning effort for the requests after a rescue. **DSH 0.2.1.x only** — see the note below |
 | `retryRequests` | `1` | Number of requests using those overrides |
 | `language` | `auto` | `auto`, `zh` or `en` |
+
+> **`retryReasoningEffort` has no effect on DSH 0.2.2 and later (0.3.x included).**
+> From 0.2.2 the host fixes provider, model and reasoning effort when it prepares a
+> step, and an `agent/request` listener that changes the effort makes the step fail
+> (`agent/request proposed reasoning effort … after step preparation fixed …`).
+> On those hosts (detected by `agent.model.select`) the plugin leaves the effort
+> alone, still applies `retryTemperature`, and logs one warning. Earlier versions
+> of the plugin applied it anyway, so the resumed turn ended with that error.
 
 The `detector` object adjusts thresholds; defaults usually suffice. See [advanced documentation](docs/advanced.md) for full examples, detection rules and offline tools.
 

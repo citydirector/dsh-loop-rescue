@@ -61,7 +61,7 @@ export const Config = z.object({
     .description('连续多少次「只思考无产出」的调用后提示继续；0 关闭'),
   stallMinReasoningChars: z.natural().default(1024).description('计入空转的单次推理最小长度'),
   retryTemperature: z.number().min(0).max(2).description('续跑请求改用的 temperature；不填则不改'),
-  retryReasoningEffort: z.string().description('续跑请求改用的推理强度 ID（如 low）；不填则不改'),
+  retryReasoningEffort: z.string().description('续跑请求改用的推理强度 ID（如 low）；不填则不改。只在 DSH 0.2.1.x 上生效：0.2.2 起推理强度在步骤准备时固定，此项会被忽略'),
   retryRequests: z.natural().default(1).description('续跑后多少次请求使用上面的参数'),
   language: z.union(['auto', 'zh', 'en']).default('auto').description('提示语言；auto 跟随界面'),
   detector: detectorSchema.default({}),
@@ -92,6 +92,15 @@ function hasQueuedInput(inbox) {
   if (inbox.hasPending === true) return true
   return (Array.isArray(inbox.nextTurn) && inbox.nextTurn.length > 0)
     || (Array.isArray(inbox.nextStep) && inbox.nextStep.length > 0)
+}
+
+/**
+ * 宿主是否在步骤准备时固定模型选择（DSH 0.2.2 起）：这类宿主的 Agent 带
+ * `model.select()`，`agent/request` 不能再改 provider、model 或推理强度。
+ * @param {any} agent
+ */
+export function selectionFixedAtStep(agent) {
+  return typeof agent?.model?.select === 'function'
 }
 
 /**
@@ -255,6 +264,12 @@ export function apply(ctx, config) {
   })
 
   // 续跑请求可选地换一组采样参数，打破同一前缀下的确定性复读。
+  //
+  // DSH 0.2.2 起（Agent 带 `model` 选择器的宿主）provider、model 和推理强度在
+  // 步骤准备时就固定了，`agent/request` 改推理强度会让这一步直接报错
+  // （"agent/request proposed reasoning effort ... after step preparation fixed ..."），
+  // 0.3.x 仍然如此。这些宿主上只改 temperature，推理强度保持不动并提示一次。
+  let effortIgnoredLogged = false
   ctx.on('agent/request', async (payload, next) => {
     const resolved = await next()
     const agent = payload?.agent
@@ -264,7 +279,16 @@ export function apply(ctx, config) {
     state.overrides--
     const patch = {}
     if (config.retryTemperature !== undefined) patch.temperature = config.retryTemperature
-    if (config.retryReasoningEffort) patch.reasoningEffort = config.retryReasoningEffort
+    if (config.retryReasoningEffort) {
+      if (selectionFixedAtStep(agent)) {
+        if (!effortIgnoredLogged) {
+          effortIgnoredLogged = true
+          ctx.logger.warn('loop-rescue: retryReasoningEffort is ignored on this DSH (effort is fixed at step preparation)')
+        }
+      } else {
+        patch.reasoningEffort = config.retryReasoningEffort
+      }
+    }
     return Object.keys(patch).length === 0 ? resolved : { ...resolved, ...patch }
   })
 }

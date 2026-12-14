@@ -124,6 +124,29 @@ test('续跑请求改用 retryTemperature，仅一次', async () => {
   assert.equal(b.temperature, 0.6)
 })
 
+test('retryReasoningEffort 只在旧宿主（Agent 无 model 选择器）上改推理强度', async () => {
+  const h = harness({ retryReasoningEffort: 'low', retryTemperature: 1.1 })
+  await h.run(loopChunks())
+  const base = { provider: 'p', model: 'm', reasoningEffort: 'high' }
+  const a = await h.listeners['agent/request']({ agent: h.agent }, async () => base)
+  assert.equal(a.reasoningEffort, 'low')
+  assert.equal(a.temperature, 1.1)
+})
+
+test('DSH 0.2.2+ 固定了推理强度：不改它，只改 temperature，并提示一次', async () => {
+  const h = harness({ retryReasoningEffort: 'low', retryTemperature: 1.1, retryRequests: 2 })
+  h.agent.model = { select() {}, current() {} }
+  await h.run(loopChunks())
+  const base = { provider: 'p', model: 'm', reasoningEffort: 'high' }
+  const a = await h.listeners['agent/request']({ agent: h.agent }, async () => base)
+  const b = await h.listeners['agent/request']({ agent: h.agent }, async () => base)
+  for (const r of [a, b]) {
+    assert.equal(r.reasoningEffort, 'high')
+    assert.equal(r.temperature, 1.1)
+  }
+  assert.equal(h.logs.filter((m) => m.includes('retryReasoningEffort is ignored')).length, 1)
+})
+
 test('observe 模式只记日志，流原样透传', async () => {
   const h = harness({ mode: 'observe' })
   const chunks = loopChunks()

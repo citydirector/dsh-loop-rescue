@@ -44,9 +44,16 @@ dsh plugin --profile web add dsh-loop-rescue
 | `maxConsecutiveRescues` | `3` | 连续救援上限，正常调用后重置 |
 | `stallCalls` | `3` | 连续只思考无产出时提醒；0 关闭 |
 | `stallMinReasoningChars` | `1024` | 计入空转的单次推理长度下限 |
-| `retryTemperature` / `retryReasoningEffort` | 未设置 | 续跑请求的可选采样参数 |
+| `retryTemperature` | 未设置 | 续跑请求使用的 temperature |
+| `retryReasoningEffort` | 未设置 | 续跑请求使用的推理强度。**只在 DSH 0.2.1.x 上生效**，见下方说明 |
 | `retryRequests` | `1` | 续跑后使用上述参数的请求数 |
 | `language` | `auto` | `auto`、`zh` 或 `en` |
+
+> **`retryReasoningEffort` 在 DSH 0.2.2 及以后（含 0.3.x）不生效。**
+> 从 0.2.2 起，宿主在准备步骤时就固定了 provider、model 和推理强度；`agent/request`
+> 监听器再改推理强度，这一步会直接报错（`agent/request proposed reasoning effort … after step preparation fixed …`）。
+> 在这类宿主上（通过 `agent.model.select` 识别），插件不改推理强度，`retryTemperature` 照常生效，并记录一次警告。
+> 之前的插件版本仍会改推理强度，续跑的那一轮会因上述错误中止。
 
 `detector` 下可调整检测阈值；通常不必修改。完整示例、检测规则和离线脚本见[进阶说明](docs/advanced.zh-CN.md)。
 
