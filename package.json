@@ -16,7 +16,8 @@
     "README.md",
     "README.zh-CN.md",
     "LICENSE",
-    "docs"
+    "docs",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test test/*.spec.mjs",
@@ -30,7 +31,7 @@
     "repetition",
     "guard"
   ],
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/citydirector/dsh-loop-rescue.git"

@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-[![npm](https://img.shields.io/npm/v/dsh-loop-rescue)](https://www.npmjs.com/package/dsh-loop-rescue) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![DSH plugin](https://img.shields.io/badge/DSH%20plugin-%E2%89%A50.2.1--rc.2-blue)](https://github.com/topics/dsh-plugin)
+[![npm](https://img.shields.io/npm/v/dsh-loop-rescue)](https://www.npmjs.com/package/dsh-loop-rescue) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![DSH plugin](https://img.shields.io/badge/DSH%20plugin-%E2%89%A50.2.1--rc.2-blue)](https://github.com/topics/dsh-plugin)
 
 在 DSH 模型陷入复读时，停止当前输出，剪掉写入会话的重复内容，再自动续跑。适用于同一段推理、短句或正文反复出现的情况。
 
@@ -99,4 +99,4 @@ CI 在 Node.js 24 和 26 上同时检查 DSH 0.2.1-rc.3 与 alpha 运行时的�
 
 ## 许可证
 
-[MIT](LICENSE)
+[Apache License 2.0](LICENSE)，另见 [NOTICE](NOTICE)。改用 Apache 之前的版本和提交仍可按 MIT 协议使用。
