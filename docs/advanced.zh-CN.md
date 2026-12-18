@@ -47,7 +47,7 @@ node tools/scan-session.mjs <会话文件> --json
 
 插件只能拦住新的循环；历史里已经提交的循环会被模型继续模仿。DSH 发给模型的请求是会话日志的冻结投影，插件改不了，只能在 **DSH 完全退出后** 离线清洗会话文件。没装过插件的老会话同样适用。
 
-推荐用 [dsh-session-manager](https://github.com/citydirector/dsh-session-manager)（`dsm loops`，Windows 有单文件 exe），检测规则和本插件同一套，另外还能升级、归档、修复烂尾会话。
+推荐用 [dsh-sessionctl](https://github.com/citydirector/dsh-sessionctl)（`dsm loops`，Windows 有单文件 exe），检测规则和本插件同一套，另外还能升级、归档、修复烂尾会话。
 
 本仓库也带一个轻量脚本（需要 Node 22.15+，只支持 v4 会话）：
 

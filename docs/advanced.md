@@ -47,7 +47,7 @@ Reads plain jsonl and zstd-compressed session files (zstd needs Node 22.15+). Th
 
 The plugin only stops new loops; loops already committed to the history keep being imitated by the model. What DSH sends the model is a frozen projection of the session log, which a plugin cannot change, so the session files have to be cleaned offline **with DSH fully closed**. This works for old sessions that never had the plugin too.
 
-The recommended tool is [dsh-session-manager](https://github.com/citydirector/dsh-session-manager) (`dsm loops`, a single-file exe on Windows): the same detection rules, plus upgrading, archiving and repairing broken sessions.
+The recommended tool is [dsh-sessionctl](https://github.com/citydirector/dsh-sessionctl) (`dsm loops`, a single-file exe on Windows): the same detection rules, plus upgrading, archiving and repairing broken sessions.
 
 This repository also ships a lightweight script (Node 22.15+, v4 sessions only):
 
